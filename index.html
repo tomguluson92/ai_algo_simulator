@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI算法男模拟器 - 从萌新到退休</title>
+    <style>
+/* ============================================
+   AI算法男模拟器 - 全局样式
+   ============================================ */
+
+:root {
+    --bg-primary: #0a0e17;
+    --bg-secondary: #111827;
+    --bg-card: #1a2332;
+    --bg-card-hover: #1f2b3d;
+    --border-color: #2a3a52;
+    --text-primary: #e8edf5;
+    --text-secondary: #8b95a5;
+    --text-muted: #5a6578;
+    --accent-blue: #3b82f6;
+    --accent-purple: #8b5cf6;
+    --accent-green: #10b981;
+    --accent-yellow: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-pink: #ec4899;
+    --accent-cyan: #06b6d4;
+    --gold: #fbbf24;
+    --gradient-primary: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    --gradient-gold: linear-gradient(135deg, #f59e0b, #fbbf24);
+    --gradient-green: linear-gradient(135deg, #10b981, #34d399);
+    --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.4);
+    --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.3);
+    --radius: 12px;
+    --radius-sm: 8px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ============ Screen Management ============ */
+.screen {
+    display: none;
+    min-height: 100vh;
+}
+
+.screen.active {
+    display: flex;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ Buttons ============ */
+.btn {
+    padding: 10px 24px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(59, 130, 246, 0.5);
+}
+
+.btn-lg {
+    padding: 16px 40px;
+    font-size: 18px;
+    border-radius: var(--radius);
+}
+
+.btn-success {
+    background: var(--gradient-green);
+    color: white;
+}
+
+.btn-warning {
+    background: var(--gradient-gold);
+    color: #1a1a1a;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ef4444, #f87171);
+    color: white;
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-ghost:hover {
+    background: var(--bg-card);
+    color: var(--text-primary);
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4); }
+    50% { box-shadow: 0 4px 30px rgba(59, 130, 246, 0.7); }
+}
+
+/* ============ Start Screen ============ */
+.start-container {
+    margin: auto;
+    text-align: center;
+    padding: 40px;
+    position: relative;
+}
+
+.title-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.15), transparent 70%);
+    pointer-events: none;
+}
+
+.game-title {
+    font-size: 52px;
+    font-weight: 900;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+    position: relative;
+}
+
+.title-icon {
+    -webkit-text-fill-color: initial;
+    font-size: 48px;
+}
+
+.game-subtitle {
+    font-size: 20px;
+    color: var(--text-secondary);
+    margin-bottom: 40px;
+    letter-spacing: 2px;
+}
+
+.start-desc {
+    margin-bottom: 48px;
+    line-height: 2.2;
+    font-size: 16px;
+    color: var(--text-secondary);
+}
+
+.start-desc .highlight {
+    color: var(--accent-cyan);
+    font-weight: 600;
+}
+
+.start-desc .gold {
+    color: var(--gold);
+}
+
+.version {
+    margin-top: 32px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* ============ Character Creation ============ */
+.create-container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 40px 24px;
+    width: 100%;
+}
+
+.create-container h2 {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 36px;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.form-group {
+    margin-bottom: 32px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    color: var(--text-primary);
+}
+
+.form-group input[type="text"] {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 16px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+.form-group input[type="text"]:focus {
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.card-select {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+}
+
+.direction-select {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.select-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.select-card:hover {
+    border-color: var(--accent-blue);
+    background: var(--bg-card-hover);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-glow);
+}
+
+.select-card.selected {
+    border-color: var(--accent-blue);
+    background: rgba(59, 130, 246, 0.1);
+    box-shadow: var(--shadow-glow);
+}
+
+.select-card .card-icon {
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.select-card .card-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.select-card .card-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.select-card .card-bonus {
+    font-size: 11px;
+    color: var(--accent-green);
+    font-weight: 500;
+}
+
+.select-card.small {
+    padding: 14px 12px;
+}
+
+.select-card.small .card-title {
+    font-size: 14px;
+}
+
+.create-container .btn {
+    display: block;
+    margin: 36px auto 0;
+}
+
+/* ============ Main Game ============ */
+.game-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+/* Top Bar */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.player-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.career-badge {
+    background: var(--gradient-primary);
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.quarter-display {
+    font-size: 15px;
+    color: var(--text-secondary);
+}
+
+.quarter-display span:first-child {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.turn-info {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-left: 4px;
+}
+
+.wealth-display {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+}
+
+.wealth-goal {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+/* Progress Bar */
+.progress-section {
+    padding: 8px 20px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.wealth-progress {
+    height: 8px;
+    background: var(--bg-card);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+}
+
+.wealth-progress-bar {
+    height: 100%;
+    background: var(--gradient-gold);
+    border-radius: 4px;
+    transition: width 0.8s ease;
+    position: relative;
+}
+
+.wealth-progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 20px;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.3);
+    filter: blur(4px);
+}
+
+.wealth-progress-text {
+    position: absolute;
+    right: 0;
+    top: -2px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* Main Content */
+.game-main {
+    display: grid;
+    grid-template-columns: 260px 1fr 280px;
+    gap: 16px;
+    padding: 16px 0;
+    min-height: calc(100vh - 100px);
+}
+
+.panel {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 18px;
+    overflow-y: auto;
+}
+
+.panel h3 {
+    font-size: 15px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+/* Stats Panel */
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.stat-label {
+    font-size: 13px;
+    width: 90px;
+    flex-shrink: 0;
+    color: var(--text-secondary);
+}
+
+.stat-bar-container {
+    flex: 1;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.stat-bar {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.6s ease;
+}
+
+.stat-bar.research { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.stat-bar.engineering { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.stat-bar.network { background: linear-gradient(90deg, #06b6d4, #22d3ee); }
+.stat-bar.reputation { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.stat-bar.energy { background: linear-gradient(90deg, #ef4444, #f87171); }
+.stat-bar.mood { background: linear-gradient(90deg, #10b981, #34d399); }
+
+.stat-value {
+    font-size: 13px;
+    font-weight: 700;
+    width: 32px;
+    text-align: right;
+    color: var(--text-primary);
+}
+
+.stats-extra {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.extra-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.extra-item span:last-child {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* Action Panel */
+.action-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    flex: 1;
+}
+
+.action-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.action-card:hover {
+    border-color: var(--accent-blue);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.action-card.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.action-card .action-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.action-card .action-name {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.action-card .action-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+.action-card .action-cost {
+    font-size: 11px;
+    color: var(--accent-red);
+}
+
+.action-card .action-reward {
+    font-size: 11px;
+    color: var(--accent-green);
+    margin-top: 2px;
+}
+
+.action-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.action-card:hover::before {
+    opacity: 1;
+}
+
+/* Log Panel */
+.log-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.log-content {
+    flex: 1;
+    overflow-y: auto;
+    max-height: calc(100vh - 200px);
+}
+
+.log-entry {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    font-size: 12px;
+    line-height: 1.6;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.log-time {
+    display: block;
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-bottom: 2px;
+}
+
+.log-text {
+    color: var(--text-secondary);
+}
+
+.log-entry.positive .log-text { color: var(--accent-green); }
+.log-entry.negative .log-text { color: var(--accent-red); }
+.log-entry.special .log-text { color: var(--accent-yellow); }
+.log-entry.info .log-text { color: var(--accent-cyan); }
+
+/* ============ Modal ============ */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(4px);
+}
+
+.modal-overlay.active {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 36px;
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    animation: modalPop 0.4s ease;
+}
+
+@keyframes modalPop {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-icon {
+    font-size: 52px;
+    margin-bottom: 16px;
+}
+
+.modal h2 {
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.modal p {
+    color: var(--text-secondary);
+    line-height: 1.8;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.modal-effects {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.effect-tag {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.effect-tag.positive {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--accent-green);
+}
+
+.effect-tag.negative {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--accent-red);
+}
+
+.modal-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.choice-btn {
+    padding: 12px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
+    text-align: left;
+}
+
+.choice-btn:hover {
+    border-color: var(--accent-blue);
+    background: var(--bg-card-hover);
+    transform: translateX(4px);
+}
+
+.choice-btn .choice-hint {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* ============ End Screen ============ */
+.end-container {
+    margin: auto;
+    text-align: center;
+    padding: 40px;
+    max-width: 600px;
+}
+
+.end-icon {
+    font-size: 80px;
+    margin-bottom: 20px;
+}
+
+.end-container h1 {
+    font-size: 36px;
+    margin-bottom: 12px;
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.end-container > p {
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+    font-size: 16px;
+}
+
+.end-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 36px;
+    text-align: left;
+}
+
+.end-stat {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+}
+
+.end-stat .end-stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.end-stat .end-stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* ============ Scrollbar ============ */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+/* ============ Responsive ============ */
+@media (max-width: 1024px) {
+    .game-main {
+        grid-template-columns: 1fr;
+    }
+    .stats-panel {
+        order: 1;
+    }
+    .action-panel {
+        order: 0;
+    }
+    .log-panel {
+        order: 2;
+    }
+    .log-content {
+        max-height: 300px;
+    }
+}
+
+@media (max-width: 600px) {
+    .game-title {
+        font-size: 32px;
+    }
+    .card-select {
+        grid-template-columns: 1fr;
+    }
+    .direction-select {
+        grid-template-columns: 1fr 1fr;
+    }
+    .top-bar {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+/* ============ Random Roll Section ============ */
+.random-roll-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.roll-result-card {
+    background: var(--bg-card);
+    border: 2px solid var(--accent-purple);
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.2);
+    animation: modalPop 0.4s ease;
+}
+
+.roll-avatar {
+    font-size: 48px;
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(139, 92, 246, 0.1);
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.roll-info {
+    flex: 1;
+    min-width: 160px;
+}
+
+.roll-name {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.roll-school {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-cyan);
+    margin-bottom: 2px;
+}
+
+.roll-region {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.roll-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.roll-stat {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: var(--radius-sm);
+    padding: 8px 6px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.roll-stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.roll-stat-value {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.roll-btn {
+    font-size: 20px;
+    padding: 18px 48px;
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.5);
+    animation: pulse 2s infinite;
+}
+
+.roll-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 6px 30px rgba(139, 92, 246, 0.7);
+}
+
+.roll-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+@keyframes rollSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(90deg) scale(1.1); }
+    50% { transform: rotate(180deg) scale(1); }
+    75% { transform: rotate(270deg) scale(1.1); }
+    100% { transform: rotate(360deg) scale(1); }
+}
+
+.rolling .roll-avatar {
+    animation: rollSpin 0.5s ease;
+}
+
+@media (max-width: 480px) {
+    .roll-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+    </style>
+</head>
+<body>
+    <!-- ========== 开始界面 ========== -->
+    <div id="screen-start" class="screen active">
+        <div class="start-container">
+            <div class="title-glow"></div>
+            <h1 class="game-title">
+                <span class="title-icon">🤖</span>
+                AI算法男模拟器
+            </h1>
+            <p class="game-subtitle">从萌新到退休 · 30年AI人生</p>
+            <div class="start-desc">
+                <p>你是一名刚毕业/转行的AI从业者</p>
+                <p>在30年里通过 <span class="highlight">发论文</span>、<span class="highlight">做开源</span>、<span class="highlight">做产品</span> 积累 <span class="highlight gold">500万美元</span></p>
+                <p>达成财富自由，提前退休！</p>
+            </div>
+            <button class="btn btn-primary btn-lg pulse" onclick="UI.showScreen('screen-create')">
+                🎮 开始新游戏
+            </button>
+            <div class="version">v1.0 · 2026</div>
+        </div>
+    </div>
+
+    <!-- ========== 角色创建界面 ========== -->
+    <div id="screen-create" class="screen">
+        <div class="create-container">
+            <h2>📋 创建你的角色</h2>
+            
+            <div class="form-group">
+                <label>🎲 身份抽签 <span style="color: var(--text-muted); font-size: 12px;">点击下方按钮随机生成姓名和毕业院校</span></label>
+                <div class="random-roll-section" id="random-roll-section">
+                    <div class="roll-result-card" id="roll-result-card" style="display: none;">
+                        <div class="roll-avatar" id="roll-avatar">🧑‍🎓</div>
+                        <div class="roll-info">
+                            <div class="roll-name" id="roll-name">—</div>
+                            <div class="roll-school" id="roll-school">—</div>
+                            <div class="roll-region" id="roll-region">—</div>
+                        </div>
+                        <div class="roll-stats">
+                            <div class="roll-stat"><span class="roll-stat-label">🧠 研究</span><span class="roll-stat-value" id="roll-research">0</span></div>
+                            <div class="roll-stat"><span class="roll-stat-label">⚒️ 工程</span><span class="roll-stat-value" id="roll-engineering">0</span></div>
+                            <div class="roll-stat"><span class="roll-stat-label">⭐ 声望</span><span class="roll-stat-value" id="roll-reputation">0</span></div>
+                            <div class="roll-stat"><span class="roll-stat-label">🤝 人脉</span><span class="roll-stat-value" id="roll-network">0</span></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-lg roll-btn" id="roll-btn" onclick="Game.randomRoll()">
+                        🎲 随机抽签
+                    </button>
+                    <div class="roll-hint" id="roll-hint">可以多次点击直到满意为止</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>🔬 研究方向</label>
+                <div class="card-select direction-select" id="direction-select">
+                    <div class="select-card small" data-value="cv" onclick="UI.selectCard(this, 'direction')">
+                        <div class="card-title">👁️ 计算机视觉</div>
+                        <div class="card-desc">成熟方向 · 应用广泛</div>
+                    </div>
+                    <div class="select-card small" data-value="graphics" onclick="UI.selectCard(this, 'direction')">
+                        <div class="card-title">🎨 图形学</div>
+                        <div class="card-desc">小众精英 · 壁垒高</div>
+                    </div>
+                    <div class="select-card small" data-value="world_model" onclick="UI.selectCard(this, 'direction')">
+                        <div class="card-title">🌍 世界模型</div>
+                        <div class="card-desc">前沿热门 · 高风险高回报</div>
+                    </div>
+                    <div class="select-card small" data-value="vlm" onclick="UI.selectCard(this, 'direction')">
+                        <div class="card-title">🖼️ VLM</div>
+                        <div class="card-desc">视觉语言 · 多模态之王</div>
+                    </div>
+                    <div class="select-card small" data-value="vla" onclick="UI.selectCard(this, 'direction')">
+                        <div class="card-title">🤖 VLA</div>
+                        <div class="card-desc">视觉语言动作 · 未来已来</div>
+                    </div>
+                    <div class="select-card small" data-value="llm" onclick="UI.selectCard(this, 'direction')">
+                        <div class="card-title">💬 大语言模型</div>
+                        <div class="card-desc">最卷赛道 · 资源为王</div>
+                    </div>
+                    <div class="select-card small" data-value="agent" onclick="UI.selectCard(this, 'direction')">
+                        <div class="card-title">🕹️ Agent</div>
+                        <div class="card-desc">AI自主体 · 潜力巨大</div>
+                    </div>
+                    <div class="select-card small" data-value="rl" onclick="UI.selectCard(this, 'direction')">
+                        <div class="card-title">🎯 强化学习</div>
+                        <div class="card-desc">理论深厚 · 落地困难</div>
+                    </div>
+                    <div class="select-card small" data-value="llmsys" onclick="UI.selectCard(this, 'direction')">
+                        <div class="card-title">⚙️ LLM系统</div>
+                        <div class="card-desc">基础设施 · 高薪方向</div>
+                    </div>
+                    <div class="select-card small" data-value="embodied" onclick="UI.selectCard(this, 'direction')">
+                        <div class="card-title">🦾 具身智能</div>
+                        <div class="card-desc">机器人+AI · 星辰大海</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>💼 起始职业</label>
+                <div class="card-select" id="career-select">
+                    <div class="select-card" data-value="phd" onclick="UI.selectCard(this, 'career')">
+                        <div class="card-icon">🎓</div>
+                        <div class="card-title">博士生</div>
+                        <div class="card-desc">工资低但研究自由</div>
+                        <div class="card-bonus">年薪 $3万 · 研究+10</div>
+                    </div>
+                    <div class="select-card" data-value="junior_engineer" onclick="UI.selectCard(this, 'career')">
+                        <div class="card-icon">💻</div>
+                        <div class="card-title">初级算法工程师</div>
+                        <div class="card-desc">大厂搬砖 · 稳定收入</div>
+                        <div class="card-bonus">年薪 $12万 · 工程+10</div>
+                    </div>
+                    <div class="select-card" data-value="startup_member" onclick="UI.selectCard(this, 'career')">
+                        <div class="card-icon">🚀</div>
+                        <div class="card-title">创业公司成员</div>
+                        <div class="card-desc">工资一般但有期权</div>
+                        <div class="card-bonus">年薪 $8万 · 工程+8 期权💰</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-success btn-lg" onclick="Game.startGame()" style="margin-top:12px;">
+                🚀 开始你的AI人生
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== 主游戏界面 ========== -->
+    <div id="screen-game" class="screen">
+        <div class="game-container">
+            <!-- 顶部状态栏 -->
+            <div class="top-bar">
+                <div class="top-left">
+                    <span class="player-info">
+                        <span id="display-name">小明</span>
+                        <span class="career-badge" id="display-career">博士生</span>
+                    </span>
+                </div>
+                <div class="top-center">
+                    <span class="quarter-display">
+                        📅 第 <span id="display-year">1</span> 年 · Q<span id="display-quarter">1</span>
+                        <span class="turn-info">(回合 <span id="display-turn">1</span>/120)</span>
+                    </span>
+                </div>
+                <div class="top-right">
+                    <span class="wealth-display">
+                        💰 $<span id="display-wealth">0</span>
+                        <span class="wealth-goal">/ $5,000,000</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- 进度条 -->
+            <div class="progress-section">
+                <div class="wealth-progress">
+                    <div class="wealth-progress-bar" id="wealth-bar" style="width: 0%"></div>
+                    <span class="wealth-progress-text" id="wealth-percent">0%</span>
+                </div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="game-main">
+                <!-- 左侧：属性面板 -->
+                <div class="panel stats-panel">
+                    <h3>📊 属性</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">🧠 研究能力</span>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar research" id="bar-research" style="width: 50%"></div>
+                        </div>
+                        <span class="stat-value" id="val-research">50</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">⚒️ 工程能力</span>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar engineering" id="bar-engineering" style="width: 50%"></div>
+                        </div>
+                        <span class="stat-value" id="val-engineering">50</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🤝 人脉</span>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar network" id="bar-network" style="width: 30%"></div>
+                        </div>
+                        <span class="stat-value" id="val-network">30</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">⭐ 声望</span>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar reputation" id="bar-reputation" style="width: 10%"></div>
+                        </div>
+                        <span class="stat-value" id="val-reputation">10</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">❤️ 精力</span>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar energy" id="bar-energy" style="width: 100%"></div>
+                        </div>
+                        <span class="stat-value" id="val-energy">100</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">😊 心情</span>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar mood" id="bar-mood" style="width: 80%"></div>
+                        </div>
+                        <span class="stat-value" id="val-mood">80</span>
+                    </div>
+
+                    <div class="stats-extra">
+                        <div class="extra-item">
+                            <span>🏢 所在公司</span>
+                            <span id="val-company" style="font-size:11px;max-width:120px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</span>
+                        </div>
+                        <div class="extra-item">
+                            <span>💼 职位</span>
+                            <span id="val-title" style="font-size:11px;max-width:120px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</span>
+                        </div>
+                        <div class="extra-item">
+                            <span>📄 论文数</span>
+                            <span id="val-papers">0</span>
+                        </div>
+                        <div class="extra-item">
+                            <span>⭐ GitHub Stars</span>
+                            <span id="val-stars">0</span>
+                        </div>
+                        <div class="extra-item">
+                            <span>📦 产品数</span>
+                            <span id="val-products">0</span>
+                        </div>
+                        <div class="extra-item">
+                            <span>🔥 H-Index</span>
+                            <span id="val-hindex">0</span>
+                        </div>
+                        <div class="extra-item">
+                            <span>💵 季度收入</span>
+                            <span id="val-income">$0</span>
+                        </div>
+                        <div class="extra-item">
+                            <span>📦 产品收入</span>
+                            <span id="val-product-income">$0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 中间：行动区 -->
+                <div class="panel action-panel">
+                    <h3>🎯 选择本季度行动</h3>
+                    <div class="actions-grid" id="actions-grid">
+                        <!-- Actions will be rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- 右侧：日志 -->
+                <div class="panel log-panel">
+                    <h3>📜 事件日志</h3>
+                    <div class="log-content" id="log-content">
+                        <div class="log-entry">
+                            <span class="log-time">游戏开始</span>
+                            <span class="log-text">欢迎来到AI算法男模拟器！</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 事件弹窗 ========== -->
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal" id="event-modal">
+            <div class="modal-icon" id="modal-icon">📢</div>
+            <h2 id="modal-title">事件标题</h2>
+            <p id="modal-desc">事件描述</p>
+            <div id="modal-effects" class="modal-effects"></div>
+            <div id="modal-choices" class="modal-choices"></div>
+            <button class="btn btn-primary" id="modal-btn" onclick="UI.closeModal()">确定</button>
+        </div>
+    </div>
+
+    <!-- ========== 结局界面 ========== -->
+    <div id="screen-end" class="screen">
+        <div class="end-container">
+            <div id="end-icon" class="end-icon">🎉</div>
+            <h1 id="end-title">恭喜退休！</h1>
+            <p id="end-subtitle">你成功积累了500万美元</p>
+            <div id="end-stats" class="end-stats"></div>
+            <button class="btn btn-primary btn-lg" onclick="location.reload()">🔄 再来一次</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
